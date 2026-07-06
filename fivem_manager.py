@@ -6,6 +6,7 @@ import sys
 import shutil
 import time
 import ctypes
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -335,6 +336,661 @@ def build_lang(k):
             "10": "[6]  Jongryo",
             "11": "[6]  Keluar",
         },
+        "menu_7": {
+            "1": "[7]  Mark Guard",
+            "2": "[7]  Mark 卫士",
+            "3": "[7]  Mark 衛士",
+            "4": "[7]  Mark Guard",
+            "5": "[7]  Mark Guard",
+            "6": "[7]  Mark Guard",
+            "7": "[7]  Mark Guard",
+            "8": "[7]  Mark Guard",
+            "9": "[7]  Mark Guard",
+            "10": "[7]  Mark Guard",
+            "11": "[7]  Mark Guard",
+        },
+        "menu_8": {
+            "1": "[8]  Exit",
+            "2": "[8]  退出",
+            "3": "[8]  離開",
+            "4": "[8]  Beenden",
+            "5": "[8]  Выход",
+            "6": "[8]  Quitter",
+            "7": "[8]  Salir",
+            "8": "[8]  Sair",
+            "9": "[8]  終了",
+            "10": "[8]  종료",
+            "11": "[8]  Keluar",
+        },
+        "mg_sub_1": {
+            "1": "[1]  Scan audio pack",
+            "2": "[1]  扫描音频包",
+            "3": "[1]  掃描音訊包",
+            "4": "[1]  Audiopaket scannen",
+            "5": "[1]  Сканировать аудио-пакет",
+            "6": "[1]  Scanner un pack audio",
+            "7": "[1]  Escanear pack de audio",
+            "8": "[1]  Escanear pacote de audio",
+            "9": "[1]  音声パックをスキャン",
+            "10": "[1]  오디오 팩 스캔",
+            "11": "[1]  Pindai paket audio",
+        },
+        "mg_sub_2": {
+            "1": "[2]  Scan vehicle pack",
+            "2": "[2]  扫描载具包",
+            "3": "[2]  掃描載具包",
+            "4": "[2]  Fahrzeugpaket scannen",
+            "5": "[2]  Сканировать транспортный пакет",
+            "6": "[2]  Scanner un pack vehicules",
+            "7": "[2]  Escanear pack de vehiculos",
+            "8": "[2]  Escanear pacote de veiculos",
+            "9": "[2]  車両パックをスキャン",
+            "10": "[2]  차량 팩 스캔",
+            "11": "[2]  Pindai paket kendaraan",
+        },
+        "mg_sub_3": {
+            "1": "[3]  Back to main menu",
+            "2": "[3]  返回主菜单",
+            "3": "[3]  返回主選單",
+            "4": "[3]  Zurueck zum Hauptmenue",
+            "5": "[3]  Вернуться в главное меню",
+            "6": "[3]  Retour au menu principal",
+            "7": "[3]  Volver al menu principal",
+            "8": "[3]  Voltar ao menu principal",
+            "9": "[3]  メインメニューに戻る",
+            "10": "[3]  메인 메뉴로 돌아가기",
+            "11": "[3]  Kembali ke menu utama",
+        },
+        "mg_title_menu": {
+            "1": "Mark Guard - Select Scan Mode",
+            "2": "Mark 卫士 - 选择扫描模式",
+            "3": "Mark 衛士 - 選擇掃描模式",
+            "4": "Mark Guard - Scanmodus auswaehlen",
+            "5": "Mark Guard - Выберите режим сканирования",
+            "6": "Mark Guard - Choisir le mode de scan",
+            "7": "Mark Guard - Seleccionar modo de escaneo",
+            "8": "Mark Guard - Selecionar modo de escaneamento",
+            "9": "Mark Guard - スキャンモードを選択",
+            "10": "Mark Guard - 스캔 모드 선택",
+            "11": "Mark Guard - Pilih mode pemindaian",
+        },
+        "mg_issue_no_both": {
+            "1": "No data files or stream files found anywhere in this pack",
+            "2": "此包内未找到任何数据文件或流式文件",
+            "3": "此包內未找到任何資料檔案或串流檔案",
+            "4": "Keine Datendateien oder Stream-Dateien im Paket gefunden",
+            "5": "Файлы данных и потоковые файлы не найдены в пакете",
+            "6": "Aucun fichier de donnees ou de flux trouve dans ce pack",
+            "7": "No se encontraron archivos de datos o stream en este pack",
+            "8": "Nenhum arquivo de dados ou stream encontrado neste pack",
+            "9": "このパックにデータファイルもストリームファイルも見つかりません",
+            "10": "이 팩에서 데이터 파일이나 스트림 파일을 찾을 수 없습니다",
+            "11": "Tidak ada file data atau stream ditemukan di paket ini",
+        },
+        "mg_issue_no_data": {
+            "1": "No .meta data files found (handling, vehicles, carcols, etc.)",
+            "2": "未找到 .meta 数据文件（handling、vehicles、carcols 等）",
+            "3": "未找到 .meta 資料檔案（handling、vehicles、carcols 等）",
+            "4": "Keine .meta Datendateien gefunden (handling, vehicles, carcols usw.)",
+            "5": "Файлы данных .meta не найдены (handling, vehicles, carcols и т.д.)",
+            "6": "Aucun fichier de donnees .meta trouve (handling, vehicles, carcols, etc.)",
+            "7": "No se encontraron archivos .meta (handling, vehicles, carcols, etc.)",
+            "8": "Nenhum arquivo .meta encontrado (handling, vehicles, carcols, etc.)",
+            "9": ".meta データファイルが見つかりません（handling、vehicles、carcols など）",
+            "10": ".meta 데이터 파일을 찾을 수 없습니다 (handling, vehicles, carcols 등)",
+            "11": "Tidak ada file data .meta ditemukan (handling, vehicles, carcols, dll.)",
+        },
+        "mg_issue_no_stream": {
+            "1": "No model files found (.yft .ytd .ydr etc.)",
+            "2": "未找到模型文件（.yft .ytd .ydr 等）",
+            "3": "未找到模型檔案（.yft .ytd .ydr 等）",
+            "4": "Keine Modelldateien gefunden (.yft .ytd .ydr usw.)",
+            "5": "Файлы моделей не найдены (.yft .ytd .ydr и т.д.)",
+            "6": "Aucun fichier de modele trouve (.yft .ytd .ydr etc.)",
+            "7": "No se encontraron archivos de modelo (.yft .ytd .ydr etc.)",
+            "8": "Nenhum arquivo de modelo encontrado (.yft .ytd .ydr etc.)",
+            "9": "モデルファイルが見つかりません (.yft .ytd .ydr など)",
+            "10": "모델 파일을 찾을 수 없습니다 (.yft .ytd .ydr 등)",
+            "11": "Tidak ada file model ditemukan (.yft .ytd .ydr dll.)",
+        },
+        "mg_issue_no_manifest": {
+            "1": "Missing fxmanifest.lua  (can be auto-generated)",
+            "2": "缺少 fxmanifest.lua（可自动生成）",
+            "3": "缺少 fxmanifest.lua（可自動產生）",
+            "4": "fxmanifest.lua fehlt  (kann automatisch generiert werden)",
+            "5": "fxmanifest.lua отсутствует  (можно сгенерировать автоматически)",
+            "6": "fxmanifest.lua manquant  (peut etre genere automatiquement)",
+            "7": "fxmanifest.lua no encontrado  (se puede generar automaticamente)",
+            "8": "fxmanifest.lua ausente  (pode ser gerado automaticamente)",
+            "9": "fxmanifest.lua がありません  (自動生成可能)",
+            "10": "fxmanifest.lua 없음  (자동 생성 가능)",
+            "11": "fxmanifest.lua tidak ada  (dapat dibuat otomatis)",
+        },
+        "mg_issue_no_manifest_nofix": {
+            "1": "Missing fxmanifest.lua  (cannot auto-generate due to other issues)",
+            "2": "缺少 fxmanifest.lua（因存在其他问题，无法自动生成）",
+            "3": "缺少 fxmanifest.lua（因存在其他問題，無法自動產生）",
+            "4": "fxmanifest.lua fehlt  (wegen anderer Probleme nicht automatisch generierbar)",
+            "5": "fxmanifest.lua отсутствует  (не может быть сгенерирован из-за других проблем)",
+            "6": "fxmanifest.lua manquant  (impossible a generer automatiquement en raison d autres problemes)",
+            "7": "fxmanifest.lua no encontrado  (no se puede generar por otros problemas)",
+            "8": "fxmanifest.lua ausente  (nao pode ser gerado devido a outros problemas)",
+            "9": "fxmanifest.lua がありません  (他の問題のため自動生成不可)",
+            "10": "fxmanifest.lua 없음  (다른 문제로 자동 생성 불가)",
+            "11": "fxmanifest.lua tidak ada  (tidak dapat dibuat otomatis karena masalah lain)",
+        },
+        "mg_issue_invalid_char": {
+            "1": "Invalid character in filename: {f}",
+            "2": "文件名含非法字符：{f}",
+            "3": "檔案名稱含非法字元：{f}",
+            "4": "Ungueltige Zeichen im Dateinamen: {f}",
+            "5": "Недопустимые символы в имени файла: {f}",
+            "6": "Caracteres invalides dans le nom de fichier : {f}",
+            "7": "Caracteres no validos en el nombre de archivo: {f}",
+            "8": "Caracteres invalidos no nome do arquivo: {f}",
+            "9": "ファイル名に無効な文字があります: {f}",
+            "10": "파일 이름에 잘못된 문자가 있습니다: {f}",
+            "11": "Karakter tidak valid dalam nama file: {f}",
+        },
+        "mg_issue_bad_suffix": {
+            "1": "Incomplete suffix: {f}  ->  should be: {g}",
+            "2": "后缀不完整：{f}  ->  应为：{g}",
+            "3": "副檔名不完整：{f}  ->  應為：{g}",
+            "4": "Unvollstaendige Endung: {f}  ->  sollte sein: {g}",
+            "5": "Неполный суффикс: {f}  ->  должен быть: {g}",
+            "6": "Suffixe incomplet : {f}  ->  devrait etre : {g}",
+            "7": "Sufijo incompleto: {f}  ->  deberia ser: {g}",
+            "8": "Sufixo incompleto: {f}  ->  deveria ser: {g}",
+            "9": "不完全なサフィックス: {f}  ->  正しくは: {g}",
+            "10": "불완전한 접미사: {f}  ->  올바른 값: {g}",
+            "11": "Sufiks tidak lengkap: {f}  ->  seharusnya: {g}",
+        },
+        "mg_issue_unexpected": {
+            "1": "Unexpected file: {f}",
+            "2": "意外文件：{f}",
+            "3": "意外檔案：{f}",
+            "4": "Unerwartete Datei: {f}",
+            "5": "Неожиданный файл: {f}",
+            "6": "Fichier inattendu : {f}",
+            "7": "Archivo inesperado: {f}",
+            "8": "Arquivo inesperado: {f}",
+            "9": "予期しないファイル: {f}",
+            "10": "예상치 못한 파일: {f}",
+            "11": "File tidak terduga: {f}",
+        },
+        "mg_issue_no_ac": {
+            "1": "Missing audioconfig/ folder",
+            "2": "缺少 audioconfig/ 文件夹",
+            "3": "缺少 audioconfig/ 資料夾",
+            "4": "Fehlender audioconfig/ Ordner",
+            "5": "Отсутствует папка audioconfig/",
+            "6": "Dossier audioconfig/ manquant",
+            "7": "Falta carpeta audioconfig/",
+            "8": "Pasta audioconfig/ ausente",
+            "9": "audioconfig/ フォルダがありません",
+            "10": "audioconfig/ 폴더가 없습니다",
+            "11": "Folder audioconfig/ tidak ada",
+        },
+        "mg_issue_no_sfx": {
+            "1": "Missing sfx/ folder",
+            "2": "缺少 sfx/ 文件夹",
+            "3": "缺少 sfx/ 資料夾",
+            "4": "Fehlender sfx/ Ordner",
+            "5": "Отсутствует папка sfx/",
+            "6": "Dossier sfx/ manquant",
+            "7": "Falta carpeta sfx/",
+            "8": "Pasta sfx/ ausente",
+            "9": "sfx/ フォルダがありません",
+            "10": "sfx/ 폴더가 없습니다",
+            "11": "Folder sfx/ tidak ada",
+        },
+        "mg_pack_warn": {
+            "1": "Mark Guard warning in {p}: {r}",
+            "2": "Mark 卫士警告 {p}：{r}",
+            "3": "Mark 衛士警告 {p}：{r}",
+            "4": "Mark Guard Warnung in {p}: {r}",
+            "5": "Предупреждение Mark Guard в {p}: {r}",
+            "6": "Avertissement Mark Guard dans {p} : {r}",
+            "7": "Advertencia Mark Guard en {p}: {r}",
+            "8": "Aviso Mark Guard em {p}: {r}",
+            "9": "Mark Guard 警告 {p}: {r}",
+            "10": "Mark Guard 경고 {p}: {r}",
+            "11": "Peringatan Mark Guard di {p}: {r}",
+        },
+        "menu_audio": {
+            "1": "[1]  Audio Tools",
+            "2": "[1]  音频工具",
+            "3": "[1]  音訊工具",
+            "4": "[1]  Audio-Werkzeuge",
+            "5": "[1]  Аудио инструменты",
+            "6": "[1]  Outils audio",
+            "7": "[1]  Herramientas de audio",
+            "8": "[1]  Ferramentas de audio",
+            "9": "[1]  オーディオツール",
+            "10": "[1]  오디오 도구",
+            "11": "[1]  Alat Audio",
+        },
+        "menu_vehicle": {
+            "1": "[2]  Vehicle Tools",
+            "2": "[2]  载具工具",
+            "3": "[2]  載具工具",
+            "4": "[2]  Fahrzeug-Werkzeuge",
+            "5": "[2]  Инструменты для транспорта",
+            "6": "[2]  Outils vehicules",
+            "7": "[2]  Herramientas de vehiculos",
+            "8": "[2]  Ferramentas de veiculos",
+            "9": "[2]  車両ツール",
+            "10": "[2]  차량 도구",
+            "11": "[2]  Alat Kendaraan",
+        },
+        "menu_mark_entry": {
+            "1": "[3]  Mark Guard",
+            "2": "[3]  Mark 卫士",
+            "3": "[3]  Mark 衛士",
+            "4": "[3]  Mark Guard",
+            "5": "[3]  Mark Guard",
+            "6": "[3]  Mark Guard",
+            "7": "[3]  Mark Guard",
+            "8": "[3]  Mark Guard",
+            "9": "[3]  Mark Guard",
+            "10": "[3]  Mark Guard",
+            "11": "[3]  Mark Guard",
+        },
+        "main_menu_exit": {
+            "1": "[4]  Exit",
+            "2": "[4]  退出",
+            "3": "[4]  離開",
+            "4": "[4]  Beenden",
+            "5": "[4]  Выход",
+            "6": "[4]  Quitter",
+            "7": "[4]  Salir",
+            "8": "[4]  Sair",
+            "9": "[4]  終了",
+            "10": "[4]  종료",
+            "11": "[4]  Keluar",
+        },
+        "audio_menu_title": {
+            "1": "Audio Tools",
+            "2": "音频工具",
+            "3": "音訊工具",
+            "4": "Audio-Werkzeuge",
+            "5": "Аудио инструменты",
+            "6": "Outils audio",
+            "7": "Herramientas de audio",
+            "8": "Ferramentas de audio",
+            "9": "オーディオツール",
+            "10": "오디오 도구",
+            "11": "Alat Audio",
+        },
+        "audio_menu_desc": {
+            "1": "Manage FiveM audio resource packs.\n  Mode 1: Merge multiple small audio packs into one large pack.\n  Mode 2: Auto-generate fxmanifest.lua for an existing audio pack.\nAll packs must already be in FiveM format (audioconfig/ + sfx/).",
+            "2": "管理 FiveM 音频资源包。\n  模式 1：将多个小音频包整合为一个大包。\n  模式 2：为已有音频包自动生成 fxmanifest.lua。\n所有资源包须已转换为 FiveM 格式（含 audioconfig/ 和 sfx/）。",
+            "3": "管理 FiveM 音訊資源包。\n  模式 1：將多個小音訊包整合為一個大包。\n  模式 2：為已有音訊包自動產生 fxmanifest.lua。\n所有資源包須已轉換為 FiveM 格式（含 audioconfig/ 和 sfx/）。",
+            "4": "FiveM-Audiopakete verwalten.\n  Modus 1: Mehrere kleine Pakete zusammenfuehren.\n  Modus 2: fxmanifest.lua automatisch generieren.\nAlle Pakete muessen im FiveM-Format vorliegen.",
+            "5": "Управление аудио-пакетами FiveM.\n  Режим 1: Объединить несколько пакетов в один.\n  Режим 2: Автоматически создать fxmanifest.lua.\nВсе пакеты должны быть в формате FiveM.",
+            "6": "Gerer les packs audio FiveM.\n  Mode 1 : Fusionner plusieurs petits packs en un seul.\n  Mode 2 : Generer fxmanifest.lua automatiquement.\nTous les packs doivent etre au format FiveM.",
+            "7": "Gestionar packs de audio FiveM.\n  Modo 1: Fusionar varios packs en uno grande.\n  Modo 2: Generar fxmanifest.lua automaticamente.\nTodos los packs deben estar en formato FiveM.",
+            "8": "Gerenciar packs de audio FiveM.\n  Modo 1: Mesclar varios packs em um grande.\n  Modo 2: Gerar fxmanifest.lua automaticamente.\nTodos os packs devem estar no formato FiveM.",
+            "9": "FiveM オーディオパックを管理。\n  モード 1: 複数の小パックを一つに統合。\n  モード 2: fxmanifest.lua を自動生成。\nすべてのパックは FiveM 形式である必要があります。",
+            "10": "FiveM 오디오 팩 관리.\n  모드 1: 여러 소형 팩을 하나로 병합.\n  모드 2: fxmanifest.lua 자동 생성.\n모든 팩은 FiveM 형식이어야 합니다.",
+            "11": "Kelola paket audio FiveM.\n  Mode 1: Gabungkan beberapa paket kecil.\n  Mode 2: Buat fxmanifest.lua otomatis.\nSemua paket harus dalam format FiveM.",
+        },
+        "vehicle_menu_title": {
+            "1": "Vehicle Tools",
+            "2": "载具工具",
+            "3": "載具工具",
+            "4": "Fahrzeug-Werkzeuge",
+            "5": "Инструменты для транспорта",
+            "6": "Outils vehicules",
+            "7": "Herramientas de vehiculos",
+            "8": "Ferramentas de veiculos",
+            "9": "車両ツール",
+            "10": "차량 도구",
+            "11": "Alat Kendaraan",
+        },
+        "vehicle_menu_desc": {
+            "1": "Manage FiveM vehicle resource packs.\n  Mode 1: Merge multiple single-vehicle packs into one large pack.\n  Mode 2: Auto-generate fxmanifest.lua for an existing vehicle pack.\n  Mode 3: Organize tuning parts into subfolders by model name.\n  Mode 4: Add a single vehicle pack to an existing merged pack.\nAll packs must already be in FiveM format (data/ and/or stream/).",
+            "2": "管理 FiveM 载具资源包。\n  模式 1：将多个单车包整合为一个大包。\n  模式 2：为已有载具包自动生成 fxmanifest.lua。\n  模式 3：按模型名整理改装件至子文件夹。\n  模式 4：将单辆载具添加到已有的整合包中。\n所有资源包须已转换为 FiveM 格式（含 data/ 和/或 stream/）。",
+            "3": "管理 FiveM 載具資源包。\n  模式 1：將多個單車包整合為一個大包。\n  模式 2：為已有載具包自動產生 fxmanifest.lua。\n  模式 3：按模型名整理改裝件至子資料夾。\n  模式 4：將單輛載具加入已有的整合包中。\n所有資源包須已轉換為 FiveM 格式（含 data/ 和/或 stream/）。",
+            "4": "FiveM-Fahrzeugpakete verwalten.\n  Modus 1: Mehrere Einzelfahrzeugpakete zusammenfuehren.\n  Modus 2: fxmanifest.lua automatisch generieren.\n  Modus 3: Tuning-Teile in Unterordner nach Modellname sortieren.\n  Modus 4: Einzelfahrzeug zu vorhandenem Paket hinzufuegen.\nAlle Pakete muessen im FiveM-Format vorliegen.",
+            "5": "Управление транспортными пакетами FiveM.\n  Режим 1: Объединить несколько пакетов в один.\n  Режим 2: Автоматически создать fxmanifest.lua.\n  Режим 3: Организовать тюнинг-запчасти по подпапкам.\n  Режим 4: Добавить один пакет к существующему.\nВсе пакеты должны быть в формате FiveM.",
+            "6": "Gerer les packs vehicules FiveM.\n  Mode 1 : Fusionner plusieurs packs en un seul.\n  Mode 2 : Generer fxmanifest.lua automatiquement.\n  Mode 3 : Organiser les pieces de tuning par nom de modele.\n  Mode 4 : Ajouter un vehicule a un pack existant.\nTous les packs doivent etre au format FiveM.",
+            "7": "Gestionar packs de vehiculos FiveM.\n  Modo 1: Fusionar varios packs en uno grande.\n  Modo 2: Generar fxmanifest.lua automaticamente.\n  Modo 3: Organizar piezas de tuning por nombre de modelo.\n  Modo 4: Agregar un vehiculo a un pack existente.\nTodos los packs deben estar en formato FiveM.",
+            "8": "Gerenciar packs de veiculos FiveM.\n  Modo 1: Mesclar varios packs em um grande.\n  Modo 2: Gerar fxmanifest.lua automaticamente.\n  Modo 3: Organizar pecas de tuning por nome do modelo.\n  Modo 4: Adicionar um veiculo a um pack existente.\nTodos os packs devem estar no formato FiveM.",
+            "9": "FiveM 車両パックを管理。\n  モード 1: 複数の単体パックを一つに統合。\n  モード 2: fxmanifest.lua を自動生成。\n  モード 3: チューニングパーツをモデル名でサブフォルダに整理。\n  モード 4: 単体車両を既存パックに追加。\nすべてのパックは FiveM 形式である必要があります。",
+            "10": "FiveM 차량 팩 관리.\n  모드 1: 여러 단일 팩을 하나로 병합.\n  모드 2: fxmanifest.lua 자동 생성.\n  모드 3: 모델 이름별로 튜닝 부품을 하위 폴더에 정리.\n  모드 4: 기존 팩에 단일 차량 추가.\n모든 팩은 FiveM 형식이어야 합니다.",
+            "11": "Kelola paket kendaraan FiveM.\n  Mode 1: Gabungkan beberapa paket tunggal.\n  Mode 2: Buat fxmanifest.lua otomatis.\n  Mode 3: Atur suku cadang tuning per subfolder.\n  Mode 4: Tambahkan kendaraan tunggal ke paket yang ada.\nSemua paket harus dalam format FiveM.",
+        },
+        "am_sub_1": {
+            "1": "[1]  Merge audio packs",
+            "2": "[1]  整合音频包",
+            "3": "[1]  整合音訊包",
+            "4": "[1]  Audiopakete zusammenfuehren",
+            "5": "[1]  Объединить аудио-пакеты",
+            "6": "[1]  Fusionner les packs audio",
+            "7": "[1]  Fusionar paquetes de audio",
+            "8": "[1]  Mesclar pacotes de audio",
+            "9": "[1]  音声パックを統合",
+            "10": "[1]  오디오 팩 통합",
+            "11": "[1]  Gabung paket audio",
+        },
+        "am_sub_2": {
+            "1": "[2]  Generate audio manifest",
+            "2": "[2]  生成音频资源清单",
+            "3": "[2]  產生音訊資源清單",
+            "4": "[2]  Audio-Manifest generieren",
+            "5": "[2]  Создать аудио-манифест",
+            "6": "[2]  Generer le manifest audio",
+            "7": "[2]  Generar manifest de audio",
+            "8": "[2]  Gerar manifest de audio",
+            "9": "[2]  音声マニフェスト生成",
+            "10": "[2]  오디오 매니페스트 생성",
+            "11": "[2]  Buat manifest audio",
+        },
+        "am_sub_3": {
+            "1": "[3]  Back to main menu",
+            "2": "[3]  返回主菜单",
+            "3": "[3]  返回主選單",
+            "4": "[3]  Zurueck zum Hauptmenue",
+            "5": "[3]  Вернуться в главное меню",
+            "6": "[3]  Retour au menu principal",
+            "7": "[3]  Volver al menu principal",
+            "8": "[3]  Voltar ao menu principal",
+            "9": "[3]  メインメニューに戻る",
+            "10": "[3]  메인 메뉴로 돌아가기",
+            "11": "[3]  Kembali ke menu utama",
+        },
+        "vm_sub_1": {
+            "1": "[1]  Merge vehicle packs",
+            "2": "[1]  整合载具包",
+            "3": "[1]  整合載具包",
+            "4": "[1]  Fahrzeugpakete zusammenfuehren",
+            "5": "[1]  Объединить транспортные пакеты",
+            "6": "[1]  Fusionner les packs vehicules",
+            "7": "[1]  Fusionar paquetes de vehiculos",
+            "8": "[1]  Mesclar pacotes de veiculos",
+            "9": "[1]  車両パックを統合",
+            "10": "[1]  차량 팩 통합",
+            "11": "[1]  Gabung paket kendaraan",
+        },
+        "vm_sub_2": {
+            "1": "[2]  Generate vehicle manifest",
+            "2": "[2]  生成载具资源清单",
+            "3": "[2]  產生載具資源清單",
+            "4": "[2]  Fahrzeug-Manifest generieren",
+            "5": "[2]  Создать транспортный манифест",
+            "6": "[2]  Generer le manifest vehicules",
+            "7": "[2]  Generar manifest de vehiculos",
+            "8": "[2]  Gerar manifest de veiculos",
+            "9": "[2]  車両マニフェスト生成",
+            "10": "[2]  차량 매니페스트 생성",
+            "11": "[2]  Buat manifest kendaraan",
+        },
+        "vm_sub_3": {
+            "1": "[3]  Organize tuning parts",
+            "2": "[3]  整理改装件",
+            "3": "[3]  整理改裝件",
+            "4": "[3]  Tuning-Teile organisieren",
+            "5": "[3]  Организовать тюнинг-запчасти",
+            "6": "[3]  Organiser les pieces de tuning",
+            "7": "[3]  Organizar piezas de tuning",
+            "8": "[3]  Organizar pecas de tuning",
+            "9": "[3]  チューニングパーツ整理",
+            "10": "[3]  튜닝 부품 정리",
+            "11": "[3]  Atur suku cadang tuning",
+        },
+        "vm_sub_4": {
+            "1": "[4]  Add single vehicle to existing pack",
+            "2": "[4]  将单辆载具添加到已有整合包",
+            "3": "[4]  將單輛載具新增至已有整合包",
+            "4": "[4]  Einzelfahrzeug zu vorhandenem Paket hinzufuegen",
+            "5": "[4]  Добавить одиночный транспорт в существующий пакет",
+            "6": "[4]  Ajouter un vehicule a un pack existant",
+            "7": "[4]  Agregar un vehiculo a un pack existente",
+            "8": "[4]  Adicionar veiculo a pack existente",
+            "9": "[4]  既存パックに単体車両を追加",
+            "10": "[4]  기존 팩에 단일 차량 추가",
+            "11": "[4]  Tambahkan kendaraan tunggal ke paket yang ada",
+        },
+        "vm_sub_5": {
+            "1": "[6]  Back to main menu",
+            "2": "[6]  返回主菜单",
+            "3": "[6]  返回主選單",
+            "4": "[6]  Zurueck zum Hauptmenue",
+            "5": "[6]  Вернуться в главное меню",
+            "6": "[6]  Retour au menu principal",
+            "7": "[6]  Volver al menu principal",
+            "8": "[6]  Voltar ao menu principal",
+            "9": "[6]  メインメニューに戻る",
+            "10": "[6]  메인 메뉴로 돌아가기",
+            "11": "[6]  Kembali ke menu utama",
+        },
+        "add_vehicle_prompt": {
+            "1": "Enter path of the single vehicle pack to add",
+            "2": "请输入要添加的单车资源包路径",
+            "3": "請輸入要新增的單車資源包路徑",
+            "4": "Pfad des hinzuzufuegenden Einzelfahrzeugpakets eingeben",
+            "5": "Введите путь к пакету одиночного транспортного средства",
+            "6": "Entrez le chemin du pack vehicule a ajouter",
+            "7": "Introduce la ruta del pack de vehiculo a agregar",
+            "8": "Digite o caminho do pack de veiculo a adicionar",
+            "9": "追加する単体車両パックのパスを入力してください",
+            "10": "추가할 단일 차량 팩의 경로를 입력하세요",
+            "11": "Masukkan path paket kendaraan tunggal yang akan ditambahkan",
+        },
+        "add_vehicle_target_prompt": {
+            "1": "Enter path of the existing merged vehicle pack",
+            "2": "请输入已有的整合载具包路径",
+            "3": "請輸入已有的整合載具包路徑",
+            "4": "Pfad des vorhandenen zusammengefuehrten Fahrzeugpakets eingeben",
+            "5": "Введите путь к существующему объединённому пакету",
+            "6": "Entrez le chemin du pack vehicules fusionne existant",
+            "7": "Introduce la ruta del pack de vehiculos fusionado existente",
+            "8": "Digite o caminho do pack de veiculos mesclado existente",
+            "9": "既存の統合車両パックのパスを入力してください",
+            "10": "기존 병합된 차량 팩의 경로를 입력하세요",
+            "11": "Masukkan path paket kendaraan yang sudah digabung",
+        },
+        "add_vehicle_done": {
+            "1": "Vehicle added successfully: {m}",
+            "2": "载具已成功添加：{m}",
+            "3": "載具已成功新增：{m}",
+            "4": "Fahrzeug erfolgreich hinzugefuegt: {m}",
+            "5": "Транспортное средство успешно добавлено: {m}",
+            "6": "Vehicule ajoute avec succes : {m}",
+            "7": "Vehiculo agregado correctamente: {m}",
+            "8": "Veiculo adicionado com sucesso: {m}",
+            "9": "車両を正常に追加しました: {m}",
+            "10": "차량이 성공적으로 추가되었습니다: {m}",
+            "11": "Kendaraan berhasil ditambahkan: {m}",
+        },
+        "mg_issue_old_manifest": {
+            "1": "Uses legacy __resource.lua  (works fine, but consider converting via Vehicle Tools)",
+            "2": "使用了旧版 __resource.lua（可正常运行，建议在载具工具中转换为新格式）",
+            "3": "使用了舊版 __resource.lua（可正常運作，建議在載具工具中轉換為新格式）",
+            "4": "Verwendet altes __resource.lua  (funktioniert, Konvertierung empfohlen)",
+            "5": "Используется устаревший __resource.lua  (работает, но рекомендуется конвертировать)",
+            "6": "Utilise l'ancien __resource.lua  (fonctionne, mais conversion recommandee)",
+            "7": "Usa el antiguo __resource.lua  (funciona, pero se recomienda convertir)",
+            "8": "Usa o antigo __resource.lua  (funciona, mas conversao recomendada)",
+            "9": "旧式の __resource.lua を使用中  (動作しますが変換を推奨)",
+            "10": "이전 __resource.lua 사용 중  (작동하지만 변환을 권장합니다)",
+            "11": "Menggunakan __resource.lua lama  (masih berfungsi, disarankan untuk dikonversi)",
+        },
+        "vm_sub_convert": {
+            "1": "[5]  Convert __resource.lua to fxmanifest.lua",
+            "2": "[5]  将 __resource.lua 转换为新版资源清单",
+            "3": "[5]  將 __resource.lua 轉換為新版資源清單",
+            "4": "[5]  __resource.lua zu fxmanifest.lua konvertieren",
+            "5": "[5]  Конвертировать __resource.lua в fxmanifest.lua",
+            "6": "[5]  Convertir __resource.lua en fxmanifest.lua",
+            "7": "[5]  Convertir __resource.lua a fxmanifest.lua",
+            "8": "[5]  Converter __resource.lua para fxmanifest.lua",
+            "9": "[5]  __resource.lua を fxmanifest.lua に変換",
+            "10": "[5]  __resource.lua 를 fxmanifest.lua 로 변환",
+            "11": "[5]  Konversi __resource.lua ke fxmanifest.lua",
+        },
+        "convert_prompt": {
+            "1": "Enter path of the folder containing multiple vehicle packs (with __resource.lua)",
+            "2": "请输入包含多个载具包（含 __resource.lua）的文件夹路径",
+            "3": "請輸入包含多個載具包（含 __resource.lua）的資料夾路徑",
+            "4": "Pfad des Ordners mit mehreren Fahrzeugpaketen (mit __resource.lua) eingeben",
+            "5": "Введите путь к папке с несколькими пакетами транспорта (с __resource.lua)",
+            "6": "Entrez le chemin du dossier contenant plusieurs packs vehicules (avec __resource.lua)",
+            "7": "Introduce la ruta de la carpeta con varios packs de vehiculos (con __resource.lua)",
+            "8": "Digite o caminho da pasta com varios packs de veiculos (com __resource.lua)",
+            "9": "__resource.lua を含む複数の車両パックが入っているフォルダのパスを入力してください",
+            "10": "__resource.lua 가 포함된 여러 차량 팩이 있는 폴더 경로를 입력하세요",
+            "11": "Masukkan path folder yang berisi beberapa paket kendaraan (dengan __resource.lua)",
+        },
+        "convert_no_old": {
+            "1": "No __resource.lua found in this folder.",
+            "2": "此文件夹内未找到 __resource.lua。",
+            "3": "此資料夾內未找到 __resource.lua。",
+            "4": "Keine __resource.lua in diesem Ordner gefunden.",
+            "5": "__resource.lua не найден в этой папке.",
+            "6": "Aucun __resource.lua trouve dans ce dossier.",
+            "7": "No se encontro __resource.lua en esta carpeta.",
+            "8": "Nenhum __resource.lua encontrado nesta pasta.",
+            "9": "このフォルダに __resource.lua が見つかりません。",
+            "10": "이 폴더에서 __resource.lua 를 찾을 수 없습니다.",
+            "11": "Tidak ada __resource.lua ditemukan di folder ini.",
+        },
+        "convert_writing": {
+            "1": "Generating new fxmanifest.lua from files on disk...",
+            "2": "正在根据实际文件生成新的 fxmanifest.lua...",
+            "3": "正在根據實際檔案產生新的 fxmanifest.lua...",
+            "4": "Neue fxmanifest.lua wird aus vorhandenen Dateien generiert...",
+            "5": "Создание нового fxmanifest.lua на основе файлов на диске...",
+            "6": "Generation du nouveau fxmanifest.lua a partir des fichiers presents...",
+            "7": "Generando nuevo fxmanifest.lua a partir de los archivos existentes...",
+            "8": "Gerando novo fxmanifest.lua a partir dos arquivos existentes...",
+            "9": "実際のファイルから新しい fxmanifest.lua を生成中...",
+            "10": "실제 파일을 기반으로 새 fxmanifest.lua 생성 중...",
+            "11": "Membuat fxmanifest.lua baru berdasarkan file yang ada...",
+        },
+        "convert_checking_old": {
+            "1": "Checking __resource.lua for references to missing files...",
+            "2": "正在检查 __resource.lua 中引用的文件是否缺失...",
+            "3": "正在檢查 __resource.lua 中引用的檔案是否缺失...",
+            "4": "Ueberpruefe __resource.lua auf fehlende referenzierte Dateien...",
+            "5": "Проверка __resource.lua на отсутствующие файлы...",
+            "6": "Verification des fichiers references dans __resource.lua...",
+            "7": "Verificando archivos referenciados en __resource.lua...",
+            "8": "Verificando arquivos referenciados em __resource.lua...",
+            "9": "__resource.lua で参照されているファイルの欠落を確認中...",
+            "10": "__resource.lua 에서 참조된 파일 누락 여부 확인 중...",
+            "11": "Memeriksa file yang direferensikan di __resource.lua...",
+        },
+        "convert_missing_ref": {
+            "1": "Old manifest referenced a missing file: {f}",
+            "2": "旧清单引用了缺失的文件：{f}",
+            "3": "舊清單引用了缺失的檔案：{f}",
+            "4": "Altes Manifest verweist auf fehlende Datei: {f}",
+            "5": "Старый манифест ссылается на отсутствующий файл: {f}",
+            "6": "L'ancien manifest referencait un fichier manquant : {f}",
+            "7": "El manifiesto antiguo referenciaba un archivo faltante: {f}",
+            "8": "O manifest antigo referenciava um arquivo ausente: {f}",
+            "9": "旧マニフェストが参照していたファイルが見つかりません: {f}",
+            "10": "이전 매니페스트가 참조한 파일이 없습니다: {f}",
+            "11": "Manifest lama mereferensikan file yang hilang: {f}",
+        },
+        "convert_all_refs_ok": {
+            "1": "All files referenced by the old manifest are present.",
+            "2": "旧清单引用的所有文件均已存在。",
+            "3": "舊清單引用的所有檔案均已存在。",
+            "4": "Alle vom alten Manifest referenzierten Dateien sind vorhanden.",
+            "5": "Все файлы, указанные в старом манифесте, присутствуют.",
+            "6": "Tous les fichiers references par l'ancien manifest sont presents.",
+            "7": "Todos los archivos referenciados por el manifiesto antiguo estan presentes.",
+            "8": "Todos os arquivos referenciados pelo manifest antigo estao presentes.",
+            "9": "旧マニフェストが参照するすべてのファイルが存在します。",
+            "10": "이전 매니페스트가 참조하는 모든 파일이 존재합니다.",
+            "11": "Semua file yang direferensikan manifest lama tersedia.",
+        },
+        "convert_delete_ask": {
+            "1": "New fxmanifest.lua created successfully. Delete old __resource.lua now?",
+            "2": "新的 fxmanifest.lua 已成功生成。是否现在删除旧的 __resource.lua？",
+            "3": "新的 fxmanifest.lua 已成功產生。是否現在刪除舊的 __resource.lua？",
+            "4": "Neue fxmanifest.lua erfolgreich erstellt. Alte __resource.lua jetzt loeschen?",
+            "5": "Новый fxmanifest.lua успешно создан. Удалить старый __resource.lua сейчас?",
+            "6": "Nouveau fxmanifest.lua cree avec succes. Supprimer l'ancien __resource.lua maintenant ?",
+            "7": "Nuevo fxmanifest.lua creado correctamente. Eliminar el antiguo __resource.lua ahora?",
+            "8": "Novo fxmanifest.lua criado com sucesso. Excluir o antigo __resource.lua agora?",
+            "9": "新しい fxmanifest.lua が正常に作成されました。古い __resource.lua を今すぐ削除しますか？",
+            "10": "새 fxmanifest.lua 가 성공적으로 생성되었습니다. 이전 __resource.lua 를 지금 삭제하시겠습니까?",
+            "11": "fxmanifest.lua baru berhasil dibuat. Hapus __resource.lua lama sekarang?",
+        },
+        "convert_deleted": {
+            "1": "Old __resource.lua deleted.",
+            "2": "旧的 __resource.lua 已删除。",
+            "3": "舊的 __resource.lua 已刪除。",
+            "4": "Alte __resource.lua geloescht.",
+            "5": "Старый __resource.lua удален.",
+            "6": "Ancien __resource.lua supprime.",
+            "7": "Antiguo __resource.lua eliminado.",
+            "8": "Antigo __resource.lua excluido.",
+            "9": "古い __resource.lua を削除しました。",
+            "10": "이전 __resource.lua 가 삭제되었습니다.",
+            "11": "__resource.lua lama telah dihapus.",
+        },
+        "convert_kept": {
+            "1": "Old __resource.lua kept (not deleted).",
+            "2": "旧的 __resource.lua 已保留（未删除）。",
+            "3": "舊的 __resource.lua 已保留（未刪除）。",
+            "4": "Alte __resource.lua behalten (nicht geloescht).",
+            "5": "Старый __resource.lua сохранён (не удалён).",
+            "6": "Ancien __resource.lua conserve (non supprime).",
+            "7": "Antiguo __resource.lua conservado (no eliminado).",
+            "8": "Antigo __resource.lua mantido (nao excluido).",
+            "9": "古い __resource.lua は保持されました（削除されていません）。",
+            "10": "이전 __resource.lua 가 유지되었습니다 (삭제되지 않음).",
+            "11": "__resource.lua lama disimpan (tidak dihapus).",
+        },
+                "mg_title": {
+            "1": "Mark Guard - Resource Health Scanner",
+            "2": "Mark 卫士 - 资源包健康扫描引擎",
+            "3": "Mark 衛士 - 資源包健康掃描引擎",
+            "4": "Mark Guard - Ressourcen-Gesundheitsscanner",
+            "5": "Mark Guard - Сканер здоровья пакетов",
+            "6": "Mark Guard - Scanner de sante des packs",
+            "7": "Mark Guard - Escaner de salud de paquetes",
+            "8": "Mark Guard - Scanner de integridade de pacotes",
+            "9": "Mark Guard - リソース健康スキャナー",
+            "10": "Mark Guard - 리소스 상태 스캐너",
+            "11": "Mark Guard - Pemindai Kesehatan Sumber Daya",
+        },
+        "mg_desc": {
+            "1": "Mark Guard scans your resource packs for common issues.\n\nAudio checks:\n  - Wrong/incomplete suffixes in audioconfig/\n  - Unexpected files in sfx/ subfolders\n  - Missing audioconfig/ or sfx/ folder\n  - Missing fxmanifest.lua  (auto-fix available)\n\nVehicle checks:\n  - Missing data/ folder or no .meta files\n  - Missing or empty stream/ folder\n  - Missing fxmanifest.lua  (auto-fix available)\n  - Invalid characters in filenames\n\nMark Guard asks before applying any fix.\nFor unfixable issues it reports clearly, changing nothing.",
+            "2": "Mark 卫士扫描您的资源包，检测常见问题。\n\n音频检查：\n  - audioconfig/ 内后缀错误或不完整\n  - sfx/ 内有非 .awc 文件\n  - 缺少 audioconfig/ 或 sfx/ 文件夹\n  - 缺少 fxmanifest.lua（可自动修复）\n\n载具检查：\n  - 缺少 data/ 文件夹或其中没有 .meta 文件\n  - 缺少 stream/ 文件夹或 stream/ 为空\n  - 缺少 fxmanifest.lua（可自动修复）\n  - 文件名中含有非法字符\n\nMark 卫士修复前会询问您的确认。\n不可修复的问题：只报告，不更改任何文件。",
+            "3": "Mark 衛士掃描您的資源包，偵測常見問題。\n\n音訊檢查：\n  - audioconfig/ 內副檔名錯誤或不完整\n  - sfx/ 內有非 .awc 檔案\n  - 缺少 audioconfig/ 或 sfx/ 資料夾\n  - 缺少 fxmanifest.lua（可自動修復）\n\n載具檢查：\n  - 缺少 data/ 資料夾或其中沒有 .meta 檔案\n  - 缺少 stream/ 資料夾或 stream/ 為空\n  - 缺少 fxmanifest.lua（可自動修復）\n  - 檔案名稱中含有非法字元\n\nMark 衛士修復前會詢問您的確認。\n不可修復的問題：只回報，不更改任何檔案。",
+            "4": "Mark Guard scannt Ihre Ressourcenpakete.\n\nAudio-Pruefungen:\n  - Falsche Endungen in audioconfig/\n  - Unerwartete Dateien in sfx/\n  - Fehlende audioconfig/ oder sfx/ Ordner\n  - Fehlende fxmanifest.lua  (automatisch behebbar)\n\nFahrzeug-Pruefungen:\n  - Fehlender data/ Ordner oder keine .meta Dateien\n  - Fehlender oder leerer stream/ Ordner\n  - Fehlende fxmanifest.lua  (automatisch behebbar)\n  - Ungueltige Zeichen in Dateinamen\n\nMark Guard fragt vor jeder Korrektur nach.\nFuer unloesbare Probleme wird nur gemeldet.",
+            "5": "Mark Guard сканирует ваши пакеты ресурсов.\n\nПроверка аудио:\n  - Неправильные суффиксы в audioconfig/\n  - Неожиданные файлы в sfx/\n  - Отсутствуют audioconfig/ или sfx/\n  - Отсутствует fxmanifest.lua (авто-исправление доступно)\n\nПроверка транспорта:\n  - Отсутствует data/ или нет .meta файлов\n  - Отсутствует или пуста stream/\n  - Отсутствует fxmanifest.lua (авто-исправление доступно)\n  - Недопустимые символы в именах файлов\n\nMark Guard спрашивает перед исправлением.\nДля неисправимых — только сообщает.",
+            "6": "Mark Guard analyse vos packs de ressources.\n\nVerifications audio :\n  - Mauvaises extensions dans audioconfig/\n  - Fichiers inattendus dans sfx/\n  - audioconfig/ ou sfx/ manquants\n  - fxmanifest.lua manquant (correction auto disponible)\n\nVerifications vehicule :\n  - data/ manquant ou aucun fichier .meta\n  - stream/ manquant ou vide\n  - fxmanifest.lua manquant (correction auto disponible)\n  - Caracteres invalides dans les noms\n\nMark Guard demande confirmation avant correction.\nProblemes non corrigeables : signalement uniquement.",
+            "7": "Mark Guard analiza sus packs.\n\nComprobaciones de audio:\n  - Extensiones incorrectas en audioconfig/\n  - Archivos inesperados en sfx/\n  - audioconfig/ o sfx/ no encontrados\n  - fxmanifest.lua no encontrado (correccion automatica disponible)\n\nComprobaciones de vehiculos:\n  - data/ no encontrado o sin archivos .meta\n  - stream/ no encontrado o vacio\n  - fxmanifest.lua no encontrado (correccion automatica disponible)\n  - Caracteres no validos en nombres\n\nMark Guard pregunta antes de corregir.\nProblemas sin correccion: solo informa.",
+            "8": "Mark Guard analisa seus packs.\n\nVerificacoes de audio:\n  - Extensoes incorretas em audioconfig/\n  - Arquivos inesperados em sfx/\n  - audioconfig/ ou sfx/ ausentes\n  - fxmanifest.lua ausente (correcao automatica disponivel)\n\nVerificacoes de veiculos:\n  - data/ ausente ou sem arquivos .meta\n  - stream/ ausente ou vazio\n  - fxmanifest.lua ausente (correcao automatica disponivel)\n  - Caracteres invalidos em nomes de arquivo\n\nMark Guard pergunta antes de corrigir.\nProblemas sem correcao: apenas relata.",
+            "9": "Mark Guard はリソースパックをスキャンします。\n\n音声チェック：\n  - audioconfig/ の不正なサフィックス\n  - sfx/ 内の予期しないファイル\n  - audioconfig/ または sfx/ がない\n  - fxmanifest.lua がない（自動修復可能）\n\n車両チェック：\n  - data/ がないか .meta ファイルがない\n  - stream/ がないか空\n  - fxmanifest.lua がない（自動修復可能）\n  - ファイル名に無効な文字\n\nMark Guard は修復前に確認します。\n修復不可能な問題：報告のみ。",
+            "10": "Mark Guard 는 리소스 팩을 스캔합니다.\n\n오디오 검사:\n  - audioconfig/ 의 잘못된 접미사\n  - sfx/ 의 예상치 못한 파일\n  - audioconfig/ 또는 sfx/ 없음\n  - fxmanifest.lua 없음 (자동 수정 가능)\n\n차량 검사:\n  - data/ 없음 또는 .meta 파일 없음\n  - stream/ 없음 또는 비어 있음\n  - fxmanifest.lua 없음 (자동 수정 가능)\n  - 파일 이름에 잘못된 문자\n\nMark Guard 는 수정 전에 확인합니다.\n수정 불가 문제: 보고만 합니다.",
+            "11": "Mark Guard memindai paket sumber daya Anda.\n\nPemeriksaan audio:\n  - Ekstensi salah di audioconfig/\n  - File tidak terduga di sfx/\n  - audioconfig/ atau sfx/ tidak ada\n  - fxmanifest.lua tidak ada (perbaikan otomatis tersedia)\n\nPemeriksaan kendaraan:\n  - data/ tidak ada atau tidak ada file .meta\n  - stream/ tidak ada atau kosong\n  - fxmanifest.lua tidak ada (perbaikan otomatis tersedia)\n  - Karakter tidak valid dalam nama file\n\nMark Guard meminta konfirmasi sebelum memperbaiki.\nMasalah yang tidak bisa diperbaiki: hanya dilaporkan.",
+        },
+        "mg_scan_path": {"1":"Enter the path of the pack to scan","2":"请输入要扫描的资源包路径","3":"請輸入要掃描的資源包路徑","4":"Pfad des zu scannenden Pakets eingeben","5":"Введите путь к пакету для сканирования","6":"Entrez le chemin du pack a scanner","7":"Introduce la ruta del pack a escanear","8":"Digite o caminho do pack a escanear","9":"スキャンするパックのパスを入力してください","10":"스캔할 팩의 경로를 입력하세요","11":"Masukkan path paket yang akan dipindai"},
+        "mg_scanning": {"1":"Scanning with Mark Guard...","2":"Mark 卫士扫描中...","3":"Mark 衛士掃描中...","4":"Mark Guard scannt...","5":"Mark Guard сканирует...","6":"Mark Guard scanne...","7":"Mark Guard escaneando...","8":"Mark Guard escaneando...","9":"Mark Guard スキャン中...","10":"Mark Guard 스캔 중...","11":"Mark Guard memindai..."},
+        "mg_all_ok": {"1":"No issues found. Pack is healthy.","2":"未发现任何问题，资源包状态良好。","3":"未發現任何問題，資源包狀態良好。","4":"Keine Probleme gefunden. Paket ist gesund.","5":"Проблем не обнаружено. Пакет в порядке.","6":"Aucun probleme detecte. Le pack est sain.","7":"No se encontraron problemas.","8":"Nenhum problema encontrado.","9":"問題は見つかりませんでした。","10":"문제가 없습니다.","11":"Tidak ada masalah ditemukan."},
+        "mg_found": {"1":"Mark Guard found {n} issue(s):","2":"Mark 卫士发现 {n} 个问题：","3":"Mark 衛士發現 {n} 個問題：","4":"Mark Guard hat {n} Problem(e) gefunden:","5":"Mark Guard обнаружил {n} проблем(у):","6":"Mark Guard a trouve {n} probleme(s) :","7":"Mark Guard encontro {n} problema(s):","8":"Mark Guard encontrou {n} problema(s):","9":"Mark Guard が {n} 件の問題を発見しました：","10":"Mark Guard 가 {n} 개의 문제를 발견했습니다：","11":"Mark Guard menemukan {n} masalah:"},
+        "mg_fix_ask": {"1":"Fix this?  [1] Yes   [2] Skip","2":"是否自动修复？  [1] 是   [2] 跳过","3":"是否自動修復？  [1] 是   [2] 略過","4":"Beheben?  [1] Ja   [2] Ueberspringen","5":"Исправить?  [1] Да   [2] Пропустить","6":"Corriger ?  [1] Oui   [2] Ignorer","7":"Corregir?  [1] Si   [2] Omitir","8":"Corrigir?  [1] Sim   [2] Ignorar","9":"修復しますか？  [1] はい   [2] スキップ","10":"수정하시겠습니까？  [1] 예   [2] 건너뜀","11":"Perbaiki?  [1] Ya   [2] Lewati"},
+        "mg_fixed": {"1":"Fixed.","2":"已修复。","3":"已修復。","4":"Behoben.","5":"Исправлено.","6":"Corrige.","7":"Corregido.","8":"Corrigido.","9":"修復しました。","10":"수정되었습니다.","11":"Diperbaiki."},
+        "mg_no_fix": {"1":"No automatic fix available.","2":"此问题暂无自动修复方案。","3":"此問題暫無自動修復方案。","4":"Keine automatische Korrektur verfuegbar.","5":"Автоматическое исправление недоступно.","6":"Aucune correction automatique disponible.","7":"No hay correccion automatica disponible.","8":"Nenhuma correcao automatica disponivel.","9":"自動修復は利用できません。","10":"자동 수정을 사용할 수 없습니다.","11":"Tidak ada perbaikan otomatis."},
+        "mg_merge_active": {"1":"Mark Guard scanning: {p}","2":"Mark 卫士正在扫描：{p}","3":"Mark 衛士正在掃描：{p}","4":"Mark Guard scannt: {p}","5":"Mark Guard сканирует: {p}","6":"Mark Guard scanne : {p}","7":"Mark Guard escaneando: {p}","8":"Mark Guard verificando: {p}","9":"Mark Guard スキャン中: {p}","10":"Mark Guard 스캔 중: {p}","11":"Mark Guard memindai: {p}"},
+        "mg_detecting": {"1":"Mark Guard detecting model...","2":"Mark 卫士正在识别模型名...","3":"Mark 衛士正在識別模型名稱...","4":"Mark Guard erkennt Modell...","5":"Mark Guard определяет модель...","6":"Mark Guard detecte le modele...","7":"Mark Guard detectando modelo...","8":"Mark Guard detectando modelo...","9":"Mark Guard モデル検出中...","10":"Mark Guard 모델 감지 중...","11":"Mark Guard mendeteksi model..."},
+        "mg_no_files": {"1":"No game files found: {p}","2":"未找到游戏文件：{p}","3":"未找到遊戲檔案：{p}","4":"Keine Spieldateien gefunden: {p}","5":"Игровые файлы не найдены: {p}","6":"Aucun fichier de jeu : {p}","7":"Sin archivos de juego: {p}","8":"Sem arquivos de jogo: {p}","9":"ゲームファイルなし: {p}","10":"게임 파일 없음: {p}","11":"Tidak ada file game: {p}"},
+        "mg_copy_fail": {"1":"Copy failed - {f}: {e}","2":"复制失败 - {f}：{e}","3":"複製失敗 - {f}：{e}","4":"Kopieren fehlgeschlagen - {f}: {e}","5":"Ошибка копирования - {f}: {e}","6":"Echec copie - {f} : {e}","7":"Error al copiar - {f}: {e}","8":"Falha ao copiar - {f}: {e}","9":"コピー失敗 - {f}: {e}","10":"복사 실패 - {f}: {e}","11":"Salin gagal - {f}: {e}"},
+        "mg_summary": {"1":"  Mark Guard: {ok} OK  {warn} warning(s)  {fail} failed","2":"  Mark 卫士：{ok} 正常  {warn} 警告  {fail} 失败","3":"  Mark 衛士：{ok} 正常  {warn} 警告  {fail} 失敗","4":"  Mark Guard: {ok} OK  {warn} Warnung(en)  {fail} fehlgeschlagen","5":"  Mark Guard: {ok} OK  {warn} предупреждений  {fail} ошибок","6":"  Mark Guard : {ok} OK  {warn} avertissement(s)  {fail} echec(s)","7":"  Mark Guard: {ok} OK  {warn} advertencia(s)  {fail} fallo(s)","8":"  Mark Guard: {ok} OK  {warn} aviso(s)  {fail} falha(s)","9":"  Mark Guard: {ok} OK  {warn} 警告  {fail} 失敗","10":"  Mark Guard: {ok} OK  {warn} 경고  {fail} 실패","11":"  Mark Guard: {ok} OK  {warn} peringatan  {fail} gagal"},
+        "sum_success": {"1":"  Success : {n}/{t}","2":"  成功：{n}/{t}","3":"  成功：{n}/{t}","4":"  Erfolgreich : {n}/{t}","5":"  Успешно : {n}/{t}","6":"  Reussi : {n}/{t}","7":"  Exito : {n}/{t}","8":"  Sucesso : {n}/{t}","9":"  成功 : {n}/{t}","10":"  성공 : {n}/{t}","11":"  Berhasil : {n}/{t}"},
+        "sum_skipped": {"1":"  Skipped (duplicate) : {n}","2":"  跳过（重复）：{n}","3":"  略過（重複）：{n}","4":"  Uebersprungen (Duplikat) : {n}","5":"  Пропущено (дубликат) : {n}","6":"  Ignore (doublon) : {n}","7":"  Omitido (duplicado) : {n}","8":"  Ignorado (duplicata) : {n}","9":"  スキップ（重複）: {n}","10":"  건너뜀 (중복) : {n}","11":"  Dilewati (duplikat) : {n}"},
+        "sum_failed": {"1":"  Failed / Warning : {n}","2":"  失败/警告：{n}","3":"  失敗/警告：{n}","4":"  Fehlgeschlagen / Warnung : {n}","5":"  Ошибок / Предупреждений : {n}","6":"  Echecs / Avertissements : {n}","7":"  Fallidos / Advertencias : {n}","8":"  Falhas / Avisos : {n}","9":"  失敗 / 警告 : {n}","10":"  실패 / 경고 : {n}","11":"  Gagal / Peringatan : {n}"},
+        "pack_fail_line": {"1":"     - {p} [{m}]: {r}","2":"     - {p} [{m}]：{r}","3":"     - {p} [{m}]：{r}","4":"     - {p} [{m}]: {r}","5":"     - {p} [{m}]: {r}","6":"     - {p} [{m}] : {r}","7":"     - {p} [{m}]: {r}","8":"     - {p} [{m}]: {r}","9":"     - {p} [{m}]: {r}","10":"     - {p} [{m}]: {r}","11":"     - {p} [{m}]: {r}"},
+        "reason_no_files": {"1":"No game files found","2":"未找到游戏文件","3":"未找到遊戲檔案","4":"Keine Spieldateien","5":"Игровые файлы не найдены","6":"Aucun fichier de jeu","7":"Sin archivos de juego","8":"Sem arquivos de jogo","9":"ゲームファイルなし","10":"게임 파일 없음","11":"Tidak ada file game"},
+        "reason_copy_fail": {"1":"Copy failed ({n} file(s))","2":"复制失败（{n} 个文件）","3":"複製失敗（{n} 個檔案）","4":"Kopieren fehlgeschlagen ({n} Datei(en))","5":"Ошибка копирования ({n} файл(ов))","6":"Echec de copie ({n} fichier(s))","7":"Error al copiar ({n} archivo(s))","8":"Falha ao copiar ({n} arquivo(s))","9":"コピー失敗 ({n} ファイル)","10":"복사 실패 ({n} 개 파일)","11":"Salin gagal ({n} file)"},
         "choose": {
             "1": "Choose an option",
             "2": "请输入选项编号",
@@ -1142,14 +1798,15 @@ def browse_folder(L, key):
     return input(f"\n  {YELLOW}?{RESET}  {L[key]}: ").strip()
 
 
+_RE_MODEL_NAME = re.compile(r"<modelName>\s*([^<\s]+)\s*</modelName>", re.IGNORECASE)
+
 def extract_model_name(pack_path: Path) -> str:
     for meta in pack_path.rglob("vehicles.meta"):
         try:
-            tree = ET.parse(meta)
-            for elem in tree.getroot().iter("modelName"):
-                name = (elem.text or "").strip()
-                if name:
-                    return name.lower()
+            text = meta.read_text(encoding="utf-8", errors="ignore")
+            m = _RE_MODEL_NAME.search(text)
+            if m:
+                return m.group(1).strip().lower()
         except Exception:
             pass
     return pack_path.name.lower()
@@ -1386,12 +2043,26 @@ def mode_merge(L, mode):
         failed_packs  = []
 
         meta_exts   = {".meta", ".dat"}
-        stream_exts = {".yft", ".ytd", ".ydr", ".ydd", ".ybn", ".ymap", ".awc"}
+        stream_exts = STREAM_EXTENSIONS
+        seen_dst    = set()
 
         for pack in packs:
             try:
-                model = extract_model_name(pack)
-                info(L["model_found"].format(m=model))
+                step(L["mg_detecting"])
+                model_raw = extract_model_name(pack)
+                has_vehicles_meta = any(pack.rglob("vehicles.meta"))
+                if has_vehicles_meta:
+                    model = model_raw
+                    info(L["model_found"].format(m=model))
+                else:
+                    model = model_raw
+                    info(L["model_fallback"].format(m=model))
+                # Mark Guard 在整合时扫描每个包
+                mg_issues = _mark_check_vehicle(pack, L)
+                if mg_issues:
+                    warn(L["mg_merge_active"].format(p=pack.name))
+                    for _, desc, _ in mg_issues:
+                        print(f"    {GRAY}  >> {desc}{RESET}")
 
                 dst_data   = out_root / "data"   / model
                 dst_stream = out_root / "stream" / model
@@ -1410,38 +2081,42 @@ def mode_merge(L, mode):
                         found_stream.append(f)
 
                 if not found_meta and not found_stream:
-                    reason = f"No game files found in {pack.name}"
-                    warn(f"SKIP  {pack.name}: {reason}")
+                    reason = L["reason_no_files"]
+                    warn(L["mg_no_files"].format(p=pack.name))
                     failed_packs.append((pack.name, model, reason))
                     continue
 
+                # 平铺放置：data/车名/文件名，stream/车名/文件名（保持1.0原始分类方式）
+                # 去重用完整目标路径做 key，不会跟其他车的同名文件混淆
                 for f in found_stream:
                     try:
                         dst_stream.mkdir(exist_ok=True)
-                        dst = dst_stream / f.name
-                        if dst.exists():
+                        dst, do_skip = _resolve_copy_target(dst_stream / f.name, seen_dst)
+                        if do_skip:
                             skipped.append(f.name)
                         else:
+                            seen_dst.add(str(dst))
                             shutil.copy2(f, dst)
                     except Exception as e:
                         copy_errors.append(f.name)
-                        warn(f"  Copy failed [{f.name}]: {e}")
+                        warn(L["mg_copy_fail"].format(f=f.name, e=e))
 
                 for f in found_meta:
                     try:
                         dst_data.mkdir(exist_ok=True)
-                        dst = dst_data / f.name
-                        if dst.exists():
+                        dst, do_skip = _resolve_copy_target(dst_data / f.name, seen_dst)
+                        if do_skip:
                             skipped.append(f.name)
                         else:
+                            seen_dst.add(str(dst))
                             shutil.copy2(f, dst)
                     except Exception as e:
                         copy_errors.append(f.name)
-                        warn(f"  Copy failed [{f.name}]: {e}")
+                        warn(L["mg_copy_fail"].format(f=f.name, e=e))
 
                 if copy_errors:
-                    reason = f"{len(copy_errors)} file(s) failed to copy"
-                    warn(f"WARN  {pack.name}: {reason}")
+                    reason = L["reason_copy_fail"].format(n=len(copy_errors))
+                    warn(L["mg_pack_warn"].format(p=pack.name, r=reason))
                     failed_packs.append((pack.name, model, reason))
                 else:
                     vehicle_count += 1
@@ -1454,13 +2129,13 @@ def mode_merge(L, mode):
                 failed_packs.append((pack.name, "unknown", reason))
 
         print()
-        print(f"  {GREEN}>> Success : {vehicle_count}/{len(packs)}{RESET}")
+        print(f"  {GREEN}{L['sum_success'].format(n=vehicle_count, t=len(packs))}{RESET}")
         if skipped:
-            print(f"  {YELLOW}>> Skipped (duplicate) : {len(skipped)}{RESET}")
+            print(f"  {YELLOW}{L['sum_skipped'].format(n=len(skipped))}{RESET}")
         if failed_packs:
-            print(f"  {RED}>> Failed / Warning : {len(failed_packs)}{RESET}")
+            print(f"  {RED}{L['sum_failed'].format(n=len(failed_packs))}{RESET}")
             for pack_name, model_name, reason in failed_packs:
-                print(f"     {RED}-{RESET}  {pack_name}  [{model_name}]  ->  {reason}")
+                print(f"  {RED}{L['pack_fail_line'].format(p=pack_name, m=model_name, r=reason)}{RESET}")
 
     if skipped:
         print()
@@ -1468,7 +2143,7 @@ def mode_merge(L, mode):
             warn(L["duplicate_skip"].format(f=s))
 
     if do_junk:
-        step("Cleaning junk files...")
+        step(L["scanning"])
         cleanup_junk(out_root, L)
 
     if not is_audio and do_gen_txt:
@@ -1648,6 +2323,199 @@ def mode_organize_tuning(L):
     input(f"\n  {L['press_enter']}")
 
 
+AUDIO_VALID_SUFFIXES = {
+    "_amp.dat10.rel", "_game.dat151.rel", "_sounds.dat54.rel",
+    "_amp.dat10.nametable", "_game.dat151.nametable", "_sounds.dat54.nametable",
+}
+STREAM_EXTENSIONS = {".yft", ".ytd", ".ydr", ".ydd", ".ybn", ".ymap", ".awc"}
+DEDUP_ENABLED = True
+
+
+def _resolve_copy_target(dst: Path, seen_dst: set):
+    """
+    返回 (最终目标路径, 是否应跳过)
+    DEDUP_ENABLED=True  : 遇到重复直接跳过，不复制
+    DEDUP_ENABLED=False : 遇到重复自动改名 (foo.meta -> foo_2.meta)，两个文件都保留
+    """
+    key = str(dst)
+    if key not in seen_dst and not dst.exists():
+        return dst, False
+
+    if DEDUP_ENABLED:
+        return dst, True
+
+    stem, suffix = dst.stem, dst.suffix
+    counter = 2
+    while True:
+        candidate = dst.with_name(f"{stem}_{counter}{suffix}")
+        if str(candidate) not in seen_dst and not candidate.exists():
+            return candidate, False
+        counter += 1
+INVALID_NAME_CHARS = set('!@#$%^&*()+=[]{};:<>?, ')
+
+
+def _has_invalid_chars(name):
+    return any(c in INVALID_NAME_CHARS for c in name)
+
+
+def _mark_check_audio(root, L):
+    issues = []
+    ac  = root / "audioconfig"
+    sfx = root / "sfx"
+
+    if not ac.is_dir():
+        issues.append(("no_fix", L["mg_issue_no_ac"], None))
+        return issues
+
+    for f in sorted(ac.iterdir()):
+        if not f.is_file():
+            continue
+        if _has_invalid_chars(f.name):
+            issues.append(("no_fix", L["mg_issue_invalid_char"].format(f=f.name), None))
+            continue
+        matched = any(f.name.endswith(s) for s in AUDIO_VALID_SUFFIXES)
+        if not matched:
+            fixed = None
+            for incomplete in ("_game.dat151", "_sounds.dat54", "_amp.dat10"):
+                if f.name.endswith(incomplete):
+                    fixed = f.name + ".rel"
+                    break
+            if fixed:
+                issues.append(("rename", L["mg_issue_bad_suffix"].format(f=f.name, g=fixed), (f, ac / fixed)))
+            else:
+                issues.append(("no_fix", L["mg_issue_unexpected"].format(f=f.name), None))
+
+    if not sfx.is_dir():
+        issues.append(("no_fix", L["mg_issue_no_sfx"], None))
+        return issues
+
+    for dlc_dir in sorted(sfx.iterdir()):
+        if not dlc_dir.is_dir():
+            continue
+        for f in dlc_dir.iterdir():
+            if f.is_file():
+                if f.suffix.lower() != ".awc":
+                    issues.append(("no_fix", L["mg_issue_unexpected"].format(f=f"{dlc_dir.name}/{f.name}"), None))
+                if _has_invalid_chars(f.name):
+                    issues.append(("no_fix", L["mg_issue_invalid_char"].format(f=f.name), None))
+
+    if not (root / "fxmanifest.lua").exists():
+        issues.append(("gen_audio", L["mg_issue_no_manifest"], root))
+
+    return issues
+
+
+def _mark_check_vehicle(root, L):
+    issues = []
+    meta_files   = [f for f in root.rglob("*") if f.is_file() and f.suffix.lower() in {".meta", ".dat"}]
+    stream_files = [f for f in root.rglob("*") if f.is_file() and f.suffix.lower() in STREAM_EXTENSIONS]
+
+    if not meta_files and not stream_files:
+        issues.append(("no_fix", L["mg_issue_no_both"], None))
+        return issues
+
+    if not meta_files:
+        issues.append(("no_fix", L["mg_issue_no_data"], None))
+
+    if not stream_files:
+        issues.append(("no_fix", L["mg_issue_no_stream"], None))
+
+    for f in meta_files + stream_files:
+        if _has_invalid_chars(f.name):
+            issues.append(("no_fix", L["mg_issue_invalid_char"].format(f=f.name), None))
+
+    has_manifest = (root / "fxmanifest.lua").exists() or (root / "__resource.lua").exists()
+    if not has_manifest:
+        if meta_files and stream_files:
+            issues.append(("gen_vehicle", L["mg_issue_no_manifest"], root))
+        else:
+            issues.append(("no_fix", L["mg_issue_no_manifest_nofix"], None))
+    elif (root / "__resource.lua").exists() and not (root / "fxmanifest.lua").exists():
+        issues.append(("no_fix", L["mg_issue_old_manifest"], None))
+
+    return issues
+
+
+def _apply_issues(issues, L):
+    for fix_type, description, fix_data in issues:
+        print(f"\n  {YELLOW}>>{RESET}  {description}")
+
+        if fix_type == "no_fix":
+            print(f"     {GRAY}{L['mg_no_fix']}{RESET}")
+
+        elif fix_type == "rename":
+            src_f, dst_f = fix_data
+            print(f"     {L['mg_fix_ask']}")
+            if pick(L["choose"], ("1","2")) == "1":
+                try:
+                    src_f.rename(dst_f)
+                    ok(L["mg_fixed"])
+                except Exception as e:
+                    err(str(e))
+
+        elif fix_type in ("gen_audio", "gen_vehicle"):
+            pack_root = fix_data
+            print(f"     {L['mg_fix_ask']}")
+            if pick(L["choose"], ("1","2")) == "1":
+                try:
+                    if fix_type == "gen_audio":
+                        write_audio_manifest(pack_root)
+                    else:
+                        write_vehicle_manifest(pack_root)
+                    ok(L["mg_fixed"])
+                except Exception as e:
+                    err(str(e))
+
+
+def _run_mark_scan(L, is_audio):
+    clear()
+    title = L["mg_sub_1"] if is_audio else L["mg_sub_2"]
+    print(f"\n  {BOLD}{CYAN}[ {title} ]{RESET}\n")
+
+    raw = input(f"\n  {YELLOW}?{RESET}  {L['mg_scan_path']}: ").strip()
+    root = Path(raw)
+    if not root.is_dir():
+        err(f"Path not found: {raw}")
+        input(f"\n  {L['press_enter']}")
+        return
+
+    step(L["mg_scanning"])
+    issues = _mark_check_audio(root, L) if is_audio else _mark_check_vehicle(root, L)
+
+    if not issues:
+        print()
+        ok(L["mg_all_ok"])
+    else:
+        print(f"\n  {RED}{L['mg_found'].format(n=len(issues))}{RESET}")
+        _apply_issues(issues, L)
+
+    print()
+    divider(GREEN)
+    input(f"\n  {L['press_enter']}")
+
+
+def mode_mark_guard(L):
+    while True:
+        clear()
+        print()
+        print(f"  {BOLD}{CYAN}[ {L['mg_title_menu']} ]{RESET}\n")
+        divider()
+        for line in L["mg_desc"].split("\n"):
+            print(f"  {WHITE}{line}{RESET}")
+        divider()
+        print()
+        print(f"    {CYAN}{L['mg_sub_1']}{RESET}")
+        print(f"    {CYAN}{L['mg_sub_2']}{RESET}")
+        print()
+        print(f"    {GRAY}{L['mg_sub_3']}{RESET}")
+        print()
+        divider()
+        choice = pick(L["choose"], ("1", "2", "3"))
+        if   choice == "1": _run_mark_scan(L, True)
+        elif choice == "2": _run_mark_scan(L, False)
+        elif choice == "3": return
+
+
 def select_language():
     clear()
     print()
@@ -1687,35 +2555,262 @@ def welcome(L, dedup_on):
     return dedup_on[0]
 
 
+def mode_audio_menu(L):
+    while True:
+        clear()
+        print()
+        box(L["audio_menu_title"], CYAN, 62)
+        print()
+        divider()
+        for line in L["audio_menu_desc"].split("\n"):
+            print(f"  {WHITE}{line}{RESET}")
+        divider()
+        print()
+        print(f"    {CYAN}{L['am_sub_1']}{RESET}")
+        print(f"    {CYAN}{L['am_sub_2']}{RESET}")
+        print()
+        print(f"    {GRAY}{L['am_sub_3']}{RESET}")
+        print()
+        divider()
+        choice = pick(L["choose"], ("1", "2", "3"))
+        if   choice == "1": mode_merge(L, "audio")
+        elif choice == "2": mode_manifest(L, "audio")
+        elif choice == "3": return
+
+
+def mode_vehicle_menu(L):
+    while True:
+        clear()
+        print()
+        box(L["vehicle_menu_title"], CYAN, 62)
+        print()
+        divider()
+        for line in L["vehicle_menu_desc"].split("\n"):
+            print(f"  {WHITE}{line}{RESET}")
+        divider()
+        print()
+        print(f"    {CYAN}{L['vm_sub_1']}{RESET}")
+        print(f"    {CYAN}{L['vm_sub_2']}{RESET}")
+        print(f"    {CYAN}{L['vm_sub_3']}{RESET}")
+        print(f"    {CYAN}{L['vm_sub_4']}{RESET}")
+        print(f"    {CYAN}{L['vm_sub_convert']}{RESET}")
+        print()
+        print(f"    {GRAY}{L['vm_sub_5']}{RESET}")
+        print()
+        divider()
+        choice = pick(L["choose"], ("1", "2", "3", "4", "5", "6"))
+        if   choice == "1": mode_merge(L, "vehicle")
+        elif choice == "2": mode_manifest(L, "vehicle")
+        elif choice == "3": mode_organize_tuning(L)
+        elif choice == "4": mode_add_vehicle(L)
+        elif choice == "5": mode_convert_resource_lua(L)
+        elif choice == "6": return
+
+
+def _parse_old_resource_lua(text: str):
+    """从 __resource.lua 里提取 data_file 和 files{} 声明的相对路径"""
+    import re as _re
+    refs = set()
+    for m in _re.finditer(r"data_file\s+['\"][^'\"]+['\"]\s+['\"]([^'\"]+)['\"]", text):
+        refs.add(m.group(1))
+    files_block = _re.search(r"files\s*\{([^}]*)\}", text, _re.DOTALL)
+    if files_block:
+        for m in _re.finditer(r"['\"]([^'\"]+)['\"]", files_block.group(1)):
+            refs.add(m.group(1))
+    return refs
+
+
+def mode_convert_resource_lua(L):
+    clear()
+    print(f"\n  {BOLD}{CYAN}[ {L['vm_sub_convert']} ]{RESET}\n")
+
+    raw = browse_folder(L, "convert_prompt")
+    src_root = Path(raw)
+    if not src_root.is_dir():
+        err(f"Path not found: {raw}")
+        input(f"\n  {L['press_enter']}")
+        return
+
+    step(L["scanning"])
+    packs = [p for p in sorted(src_root.iterdir())
+             if p.is_dir() and (p / "__resource.lua").exists()]
+
+    if not packs:
+        err(L["convert_no_old"])
+        input(f"\n  {L['press_enter']}")
+        return
+
+    print(f"\n  {GREEN}{L['found_packs'].format(n=len(packs))}{RESET}")
+    for p in packs:
+        print(f"    -  {p.name}")
+
+    print(f"\n  {YELLOW}{L['convert_delete_ask']}{RESET}")
+    print(L["delete_yes"])
+    print(L["delete_no"])
+    delete_all_old = pick(L["choose"], ("1", "2")) == "1"
+
+    print(f"\n  {YELLOW}{L['confirm']}{RESET}")
+    if pick(L["choose"], ("1", "2")) != "1":
+        warn(L["abort"])
+        input(f"\n  {L['press_enter']}")
+        return
+
+    converted = 0
+    kept_old  = 0
+    all_missing_refs = []
+
+    for pack in packs:
+        print()
+        divider()
+        info(pack.name)
+
+        old_manifest = pack / "__resource.lua"
+
+        step(L["convert_writing"])
+        summary = write_vehicle_manifest(pack)
+        if not (pack / "fxmanifest.lua").exists():
+            err(f"Failed to write fxmanifest.lua for {pack.name}")
+            continue
+        ok(L["done_manifest"])
+        print(f"    {CYAN}{summary['path']}{RESET}")
+        print(L["summary_data"].format(n=summary["data_types"]))
+
+        try:
+            old_text = old_manifest.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            old_text = ""
+        refs = _parse_old_resource_lua(old_text)
+        missing_refs = [r for r in sorted(refs) if not (pack / r).exists()]
+
+        if missing_refs:
+            for r in missing_refs:
+                warn(L["convert_missing_ref"].format(f=r))
+                all_missing_refs.append(f"{pack.name}: {r}")
+        else:
+            ok(L["convert_all_refs_ok"])
+
+        if delete_all_old:
+            old_manifest.unlink()
+            ok(L["convert_deleted"])
+            converted += 1
+        else:
+            kept_old += 1
+
+    print()
+    divider(GREEN)
+    print(f"  {GREEN}{L['sum_success'].format(n=converted+kept_old, t=len(packs))}{RESET}")
+    print(f"    Deleted __resource.lua : {converted}")
+    print(f"    Kept __resource.lua    : {kept_old}")
+    if all_missing_refs:
+        print(f"\n  {YELLOW}Missing references found in {len(all_missing_refs)} case(s):{RESET}")
+        for m in all_missing_refs:
+            print(f"    -  {m}")
+    divider(GREEN)
+    input(f"\n  {L['press_enter']}")
+
+
+def mode_add_vehicle(L):
+    clear()
+    print(f"\n  {BOLD}{CYAN}[ {L['vm_sub_4']} ]{RESET}\n")
+
+    src_raw = browse_folder(L, "add_vehicle_prompt")
+    src_pack = Path(src_raw)
+    if not src_pack.is_dir():
+        err(f"Path not found: {src_raw}")
+        input(f"\n  {L['press_enter']}")
+        return
+
+    tgt_raw = browse_folder(L, "add_vehicle_target_prompt")
+    tgt_root = Path(tgt_raw)
+    if not tgt_root.is_dir():
+        err(f"Path not found: {tgt_raw}")
+        input(f"\n  {L['press_enter']}")
+        return
+
+    step(L["mg_detecting"])
+    model_raw = extract_model_name(src_pack)
+    has_vehicles_meta = any(src_pack.rglob("vehicles.meta"))
+    if has_vehicles_meta:
+        info(L["model_found"].format(m=model_raw))
+    else:
+        info(L["model_fallback"].format(m=model_raw))
+    model = model_raw
+
+    mg_issues = _mark_check_vehicle(src_pack, L)
+    if mg_issues:
+        warn(L["mg_merge_active"].format(p=src_pack.name))
+        for _, desc, _ in mg_issues:
+            print(f"    {GRAY}  >> {desc}{RESET}")
+
+    dst_data   = tgt_root / "data"   / model
+    dst_stream = tgt_root / "stream" / model
+    seen_dst = set()
+    copied = 0
+    skipped_files = []
+
+    meta_exts   = {".meta", ".dat"}
+    stream_exts = STREAM_EXTENSIONS
+
+    for f in src_pack.rglob("*"):
+        if not f.is_file():
+            continue
+        ext = f.suffix.lower()
+        if ext in meta_exts:
+            dst_data.mkdir(parents=True, exist_ok=True)
+            candidate = dst_data / f.name
+        elif ext in stream_exts:
+            dst_stream.mkdir(parents=True, exist_ok=True)
+            candidate = dst_stream / f.name
+        else:
+            continue
+
+        dst, do_skip = _resolve_copy_target(candidate, seen_dst)
+        if do_skip:
+            skipped_files.append(f.name)
+            continue
+        seen_dst.add(str(dst))
+        shutil.copy2(f, dst)
+        copied += 1
+
+    if skipped_files:
+        for s in skipped_files:
+            warn(L["duplicate_skip"].format(f=s))
+
+    print()
+    divider(GREEN)
+    ok(L["add_vehicle_done"].format(m=model))
+    print(f"    {CYAN}{tgt_root}{RESET}")
+    print(f"    Files copied: {copied}")
+    divider(GREEN)
+    input(f"\n  {L['press_enter']}")
+
+
 def main():
     enable_ansi()
     L = select_language()
     dedup_flag = [True]
     welcome(L, dedup_flag)
+    global DEDUP_ENABLED
+    DEDUP_ENABLED = dedup_flag[0]
 
     while True:
         clear()
         print()
         box(L["welcome_title"] + "  -  " + L["menu_title"], CYAN, 62)
         print()
-        print(f"    {CYAN}{L['menu_1']}{RESET}")
-        print(f"    {CYAN}{L['menu_2']}{RESET}")
+        print(f"    {CYAN}{L['menu_audio']}{RESET}")
+        print(f"    {CYAN}{L['menu_vehicle']}{RESET}")
         print()
-        print(f"    {CYAN}{L['menu_3']}{RESET}")
-        print(f"    {CYAN}{L['menu_4']}{RESET}")
+        print(f"    {CYAN}{L['menu_mark_entry']}{RESET}")
         print()
-        print(f"    {CYAN}{L['menu_5']}{RESET}")
-        print()
-        print(f"    {GRAY}{L['menu_6']}{RESET}")
+        print(f"    {GRAY}{L['main_menu_exit']}{RESET}")
         print()
         divider()
-        choice = pick(L["choose"], ("1", "2", "3", "4", "5", "6"))
-        if   choice == "1": mode_merge(L, "audio")
-        elif choice == "2": mode_manifest(L, "audio")
-        elif choice == "3": mode_merge(L, "vehicle")
-        elif choice == "4": mode_manifest(L, "vehicle")
-        elif choice == "5": mode_organize_tuning(L)
-        elif choice == "6":
+        choice = pick(L["choose"], ("1", "2", "3", "4"))
+        if   choice == "1": mode_audio_menu(L)
+        elif choice == "2": mode_vehicle_menu(L)
+        elif choice == "3": mode_mark_guard(L)
+        elif choice == "4":
             clear()
             print(f"\n  {GREEN}{L['goodbye']}{RESET}\n")
             time.sleep(1.2)
